@@ -703,11 +703,8 @@
         .admin-row .admin-label { font-weight: 600; color: #173b60; }
         .admin-row .admin-hint { font-size: .88rem; color: #64748b; }
         .stepper { display: flex; align-items: center; gap: 8px; }
-        .stepper button { width: 46px; height: 46px; flex: none; padding: 0; font-size: 1.4rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
-        .admin-box .stepper input.num-input { flex: 1; min-width: 0; height: 46px; margin: 0; padding: 0 8px; text-align: center; font-size: 1.4rem; font-weight: 700; color: #125487; background: #fff; }
-        .admin-head > div:first-child { flex: 1 1 150px; min-width: 0; }
-        .admin-head { flex-wrap: wrap; }
-        .admin-box button.mini { white-space: nowrap; }
+        .stepper button { width: 46px; flex: none; padding: 9px 0; font-size: 1.05rem; }
+        .stepper .stepper-value { flex: 1; text-align: center; font-size: 1.5rem; font-weight: 700; color: #125487; }
         .admin-actions { display: flex; gap: 10px; margin-top: 8px; }
         .admin-actions button { flex: 1; }
         #admin-saved { display: none; color: #16835b; text-align: center; margin-top: 10px; font-weight: 600; }
@@ -868,18 +865,22 @@
                 <div class="admin-row">
                     <div class="admin-label">จำนวนข้อสอบ (ข้อ)</div>
                     <div class="stepper">
-                        <button type="button" aria-label="ลด" onclick="adjustSetting('size',-1)">−</button>
-                        <input type="text" class="num-input" id="admin-size-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="adminNumInput('size',this)" onfocus="var t=this;setTimeout(function(){t.select()},0)" onblur="adminNumBlur('size',this)">
-                        <button type="button" aria-label="เพิ่ม" onclick="adjustSetting('size',1)">+</button>
+                        <button type="button" onclick="adjustSetting('size',-5)">−5</button>
+                        <button type="button" onclick="adjustSetting('size',-1)">−</button>
+                        <div class="stepper-value" id="admin-size-val">20</div>
+                        <button type="button" onclick="adjustSetting('size',1)">+</button>
+                        <button type="button" onclick="adjustSetting('size',5)">+5</button>
                     </div>
                     <div class="admin-hint" id="admin-size-hint"></div>
                 </div>
                 <div class="admin-row">
                     <div class="admin-label">เวลาในการทำข้อสอบ (นาที)</div>
                     <div class="stepper">
-                        <button type="button" aria-label="ลด" onclick="adjustSetting('minutes',-1)">−</button>
-                        <input type="text" class="num-input" id="admin-minutes-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" oninput="adminNumInput('minutes',this)" onfocus="var t=this;setTimeout(function(){t.select()},0)" onblur="adminNumBlur('minutes',this)">
-                        <button type="button" aria-label="เพิ่ม" onclick="adjustSetting('minutes',1)">+</button>
+                        <button type="button" onclick="adjustSetting('minutes',-5)">−5</button>
+                        <button type="button" onclick="adjustSetting('minutes',-1)">−</button>
+                        <div class="stepper-value" id="admin-minutes-val">20</div>
+                        <button type="button" onclick="adjustSetting('minutes',1)">+</button>
+                        <button type="button" onclick="adjustSetting('minutes',5)">+5</button>
                     </div>
                     <div class="admin-hint">ตั้งได้ 1 – 180 นาที</div>
                 </div>
@@ -1353,8 +1354,8 @@
         }
 
         function renderAdminValues() {
-            document.getElementById('admin-size-input').value = adminDraft.size;
-            document.getElementById('admin-minutes-input').value = adminDraft.minutes;
+            document.getElementById('admin-size-val').textContent = adminDraft.size;
+            document.getElementById('admin-minutes-val').textContent = adminDraft.minutes;
             document.getElementById('admin-size-hint').textContent = 'ตั้งได้ 1 – ' + rawQuestions.length + ' ข้อ (ตามจำนวนข้อในคลังข้อสอบ)';
         }
 
@@ -1534,21 +1535,6 @@
                 document.getElementById('admin-error').style.display = 'block';
                 document.getElementById('admin-password').select();
             }
-        }
-
-        // กรอกตัวเลขได้โดยตรง: รับเฉพาะเลข และจำกัดไม่ให้เกินค่าสูงสุดทันที
-        function adminNumMax(key) { return key === 'size' ? rawQuestions.length : MAX_MINUTES; }
-
-        function adminNumInput(key, el) {
-            el.value = el.value.replace(/\D/g, '').slice(0, 3);
-            if (el.value === '') return;
-            const v = parseInt(el.value, 10);
-            if (v > adminNumMax(key)) el.value = adminNumMax(key);
-            if (v >= 1) { adminDraft[key] = clampInt(el.value, 1, adminNumMax(key), adminDraft[key]); markDirty(); }
-        }
-
-        function adminNumBlur(key, el) {
-            el.value = adminDraft[key];   // ช่องว่าง/0 -> กลับเป็นค่าล่าสุดที่ใช้ได้
         }
 
         function adjustSetting(key, delta) {
